@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Library Management</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: radial-gradient(
+        circle at top,
+        #1d2859 0%,
+        #050819 40%,
+        #02030c 100%
+    );
+    min-height: 100vh;
+}
+
+
+    header {
+        text-align: center;
+        padding: 30px;
+        color: white;
+    }
+
+    header h1 {
+        font-size: 36px;
+        margin-bottom: 5px;
+    }
+
+    header p {
+        font-size: 18px;
+        opacity: 0.9;
+    }
+
+    .search-box {
+        text-align: center;
+        margin: 20px;
+    }
+
+    .search-box input {
+        width: 320px;
+        padding: 14px;
+        border-radius: 30px;
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
+
+    .container {
+        width: 90%;
+        margin: auto;
+    }
+
+    h2 {
+    color: #ffffff;
+    margin-top: 40px;
+    text-align: center;
+    letter-spacing: 1.5px;
+    text-shadow: 0 4px 18px rgba(255, 255, 255, 0.25);
+}
+
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 25px;
+        margin-top: 20px;
+    }
+
+    .card {
+    background: rgba(255, 255, 255, 0.88); /* much clearer */
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.25);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+
+    .card:hover {
+    transform: translateY(-8px);
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+
+    .card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 12px;
+    }
+
+    .card h3 {
+        margin: 10px 0 5px;
+        color: #1f2d3d;
+    }
+
+    .card p {
+        font-size: 14px;
+        color: #333;
+        line-height: 1.5;
+    }
+
+    .tag {
+        display: inline-block;
+        background: #ff7675;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+
+    .rating {
+        color: #f1c40f;
+        font-size: 16px;
+        margin: 6px 0;
+    }
+
+    footer {
+        text-align: center;
+        padding: 15px;
+        margin-top: 50px;
+        color: white;
+        opacity: 0.8;
+    }
+
+    .not-found {
+        text-align: center;
+        font-weight: bold;
+        color: #c0392b;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Smart Library</h1>
+    <p>Search • Learn • Get Inspired</p>
+</header>
+
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔍 Search any book..." onkeyup="searchBooks()">
+</div>
+
+<div class="container">
+
+    <h2>📘 Search Results</h2>
+    <div class="grid" id="results"></div>
+
+    <h2>🌟 Recommended For You</h2>
+    <div class="grid" id="recommended"></div>
+
+</div>
+
+<footer>
+   HTML • CSS • JavaScript
+</footer>
+
+<script>
+const books = [
+    {
+        title: "Atomic Habits",
+        author: "James Clear",
+        category: "Self Improvement",
+        rating: 5,
+        image: "https://images-na.ssl-images-amazon.com/images/I/91bYsX41DVL.jpg",
+        summary: "A powerful guide on building good habits and breaking bad ones.",
+        motivation: "Small habits repeated daily lead to extraordinary success."
+    },
+    {
+        title: "Rich Dad Poor Dad",
+        author: "Robert Kiyosaki",
+        category: "Finance",
+        rating: 4,
+        image: "https://images-na.ssl-images-amazon.com/images/I/81bsw6fnUiL.jpg",
+        summary: "Explains the difference between assets and liabilities.",
+        motivation: "Financial freedom comes from financial knowledge."
+    },
+    {
+        title: "The Alchemist",
+        author: "Paulo Coelho",
+        category: "Fiction",
+        rating: 5,
+        image: "https://images-na.ssl-images-amazon.com/images/I/71aFt4+OTOL.jpg",
+        summary: "A journey of destiny, dreams, and self-discovery.",
+        motivation: "Follow your dreams and trust the universe."
+    },
+    {
+        title: "Wings of Fire",
+        author: "A. P. J. Abdul Kalam",
+        category: "Biography",
+        rating: 5,
+        image: "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTkjQztUJhQ77O48M_k5jIJbPZvoXqk1Za9zpTOpIEo5q4tNpMU",
+        summary: "The inspiring life story of Dr. A.P.J. Abdul Kalam.",
+        motivation: "Dream, dream, dream. Dreams transform into thoughts."
+    },
+    {
+        title: "Think and Grow Rich",
+        author: "Napoleon Hill",
+        category: "Success",
+        rating: 4,
+        image: "https://images-na.ssl-images-amazon.com/images/I/81dQwQlmAXL.jpg",
+        summary: "Success principles based on mindset and persistence.",
+        motivation: "Your thoughts control your destiny."
+    }
+];
+
+function displayBooks(bookArray, elementId) {
+    const container = document.getElementById(elementId);
+
+    if (bookArray.length === 0) {
+        container.innerHTML = `<p class="not-found">No books found</p>`;
+        return;
+    }
+
+    container.innerHTML = bookArray.map(book => {
+        let stars = "★".repeat(book.rating) + "☆".repeat(5 - book.rating);
+
+        return `
+            <div class="card">
+                <img src="${book.image}">
+                <span class="tag">${book.category}</span>
+                <h3>${book.title}</h3>
+                <p class="rating">${stars}</p>
+                <p><strong>Author:</strong> ${book.author}</p>
+                <p><strong>Summary:</strong> ${book.summary}</p>
+                <p><strong>Motivation:</strong> ${book.motivation}</p>
+            </div>
+        `;
+    }).join("");
+}
+
+function searchBooks() {
+    const input = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = books.filter(book =>
+        book.title.toLowerCase().includes(input) ||
+        book.category.toLowerCase().includes(input)
+    );
+    displayBooks(filtered, "results");
+}
+
+// Load recommended books on page load
+displayBooks(books.slice(0, 4), "recommended");
+</script>
+
+</body>
+</html>
